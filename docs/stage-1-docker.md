@@ -34,7 +34,7 @@ finalproject/
         └── down.sh                  # stops and removes them
 ```
 
-Later stages add `compose.yaml` at the root (Stage 2), then `deploy/k8s/` or `deploy/helm/` (Stage 3) and `infra/terraform/` (Stage 4).
+Later stages add `deploy/k8s/` (Stage 3, see [stage-3-kubernetes.md](stage-3-kubernetes.md)) and `infra/terraform/` (Stage 4). Stage 2 (Compose) was skipped.
 
 The three service Dockerfiles will be nearly identical. Start with three copies. Once one works, you can merge them into a single Dockerfile that takes `--build-arg SERVICE=file-service`.
 
