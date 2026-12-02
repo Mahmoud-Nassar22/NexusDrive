@@ -45,7 +45,7 @@
       "enabled": true,
       "publicClient": false,
       "clientAuthenticatorType": "client-secret",
-      "secret": "${NEXUSDRIVE_USER_SERVICE_SECRET:dev-only-user-service-secret}",
+      "secret": "${NEXUSDRIVE_USER_SERVICE_SECRET:dev_secret}",
       "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
       "implicitFlowEnabled": false,
