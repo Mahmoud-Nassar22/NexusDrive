@@ -25,7 +25,7 @@ Service-to-service traffic (for NetworkPolicies): **file-service → user-servic
 
 ## Web app configuration
 
-The web image is environment-independent. At runtime it loads **`/config.js`**; replace that file per environment (e.g. a ConfigMap mounted over it) and serve it with `Cache-Control: no-cache`:
+The web image is environment-independent. At runtime it loads **`/config.js`**, which the container writes at start from the env vars `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID` and `DRAWIO_URL` ([40-runtime-config.sh](../apps/web/docker/40-runtime-config.sh)). Set those per environment (e.g. from a ConfigMap). Don't mount a file over `/config.js`: the script would fail to write it and the container would not start. nginx serves it with `Cache-Control: no-cache`. The result looks like this:
 
 ```js
 window.__NEXUSDRIVE_CONFIG__ = {
