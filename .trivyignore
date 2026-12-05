@@ -1,0 +1,2 @@
+# Windows-only command injection in global npm's cross-spawn; containers run Alpine Linux
+CVE-2026-137199
