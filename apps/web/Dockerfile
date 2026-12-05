@@ -17,12 +17,14 @@ RUN npm run build -w @nexusdrive/web
 
 
 
-FROM nginxinc/nginx-unprivileged:1.28-alpine AS runner
+FROM nginx/nginx-unprivileged:alpine AS runner
+
+USER 0
+RUN apk upgrade --no-cache
+USER 101
 
 COPY apps/web/docker/nginx.conf                             /etc/nginx/conf.d/default.conf
-
 COPY --chmod=755 apps/web/docker/40-runtime-config.sh       /docker-entrypoint.d/40-runtime-config.sh
-
 COPY --from=builder --chown=101:101 /app/apps/web/dist /usr/share/nginx/html
 
 EXPOSE 8080
