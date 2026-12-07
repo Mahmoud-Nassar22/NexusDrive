@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chat-config
+  namespace: nexusdrive
+data:
+  PORT: "3002"
+  LOG_LEVEL: "info"
+
+  KEYCLOAK_ISSUER_URL: "https://YOUR-KEYCLOAK-DOMAIN/realms/nexusdrive"
+
+  USER_SERVICE_URL: "http://user-service:3003"
+
+  LIVEKIT_URL: "wss://YOUR-LIVEKIT-DOMAIN"
