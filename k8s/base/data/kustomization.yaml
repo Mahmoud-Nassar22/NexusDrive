@@ -1,0 +1,8 @@
+# Local stand-ins only (Postgres, Redis, SeaweedFS). The EKS overlay leaves this folder out
+# and uses RDS and a real S3 bucket instead.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - postgres.yml
+  - redis.yml
+  - s3.yml

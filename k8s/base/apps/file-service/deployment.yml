@@ -39,11 +39,13 @@ spec:
                 secretKeyRef:
                   name: file-secret
                   key: AWS_ACCESS_KEY_ID
+                  optional: true   # absent on AWS (IRSA)
             - name: AWS_SECRET_ACCESS_KEY
               valueFrom:
                 secretKeyRef:
                   name: file-secret
                   key: AWS_SECRET_ACCESS_KEY
+                  optional: true
           startupProbe:
             httpGet:
               path: /health

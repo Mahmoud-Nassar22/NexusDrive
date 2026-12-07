@@ -1,0 +1,25 @@
+# Keycloak production mode behind a TLS-terminating load balancer. Check against the Keycloak 26 docs.
+# DB_URL points at RDS (create the "keycloak" database there first).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: nexusdrive
+spec:
+  template:
+    spec:
+      containers:
+        - name: keycloak
+          args: ["start", "--import-realm"]
+          env:
+            - name: KC_DB_URL
+              value: jdbc:postgresql://CHANGE_ME_RDS_ENDPOINT:5432/keycloak
+            - name: KC_HOSTNAME
+              value: https://auth.CHANGE_ME_DOMAIN
+            - name: KC_HTTP_ENABLED
+              value: "true"
+            - name: KC_PROXY_HEADERS
+              value: xforwarded
+            # Realm redirect URIs and web origin (otherwise they stay on localhost and login fails)
+            - name: NEXUSDRIVE_WEB_URL
+              value: https://drive.CHANGE_ME_DOMAIN
