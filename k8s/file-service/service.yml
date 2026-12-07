@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: file-service
   namespace: nexusdrive
+  labels:
+    app: file-service
 spec:
   type: ClusterIP
   selector:
@@ -10,5 +12,5 @@ spec:
   ports:
     - name: http
       port: 3001
-      targetPort: 3001
+      targetPort: http
       protocol: TCP

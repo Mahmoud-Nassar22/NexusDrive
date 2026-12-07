@@ -6,6 +6,8 @@ metadata:
 data:
   PORT: "3003"
   LOG_LEVEL: "info"
-
-  KEYCLOAK_ISSUER_URL: "https://YOUR-KEYCLOAK-DOMAIN/realms/nexusdrive"
+  # Must match the "iss" claim in tokens: the address the BROWSER uses for Keycloak.
+  KEYCLOAK_ISSUER_URL: "http://localhost:8080/realms/nexusdrive"
+  # How pods reach Keycloak inside the cluster (keys, admin API).
+  KEYCLOAK_INTERNAL_URL: "http://keycloak:8080"
   KEYCLOAK_ADMIN_CLIENT_ID: "nexusdrive-user-service"
