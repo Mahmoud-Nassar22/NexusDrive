@@ -1,0 +1,96 @@
+{
+  "realm": "nexusdrive",
+  "displayName": "NexusDrive",
+  "enabled": true,
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "resetPasswordAllowed": true,
+  "bruteForceProtected": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      {
+        "name": "user",
+        "description": "Regular NexusDrive user"
+      },
+      {
+        "name": "admin",
+        "description": "Can manage users and platform settings"
+      },
+      {
+        "name": "offline_access",
+        "description": "Offline access (refresh tokens)"
+      },
+      {
+        "name": "uma_authorization",
+        "description": "UMA authorization"
+      },
+      {
+        "name": "default-roles-nexusdrive",
+        "description": "Roles every new user gets",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "offline_access",
+            "uma_authorization",
+            "user"
+          ]
+        }
+      }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-nexusdrive",
+    "composite": true,
+    "clientRole": false
+  },
+  "clients": [
+    {
+      "clientId": "nexusdrive-web",
+      "name": "NexusDrive web app",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://WEB_ELB_HOSTNAME/*"
+      ],
+      "webOrigins": [
+        "http://WEB_ELB_HOSTNAME"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://WEB_ELB_HOSTNAME/*"
+      }
+    },
+    {
+      "clientId": "nexusdrive-user-service",
+      "name": "NexusDrive user-service (Keycloak Admin API)",
+      "description": "Service account used by user-service. Set NEXUSDRIVE_USER_SERVICE_SECRET when importing; the fallback is for local development only.",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${NEXUSDRIVE_USER_SERVICE_SECRET:dev_secret}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-nexusdrive-user-service",
+      "enabled": true,
+      "serviceAccountClientId": "nexusdrive-user-service",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "query-users",
+          "manage-users",
+          "view-realm"
+        ]
+      }
+    }
+  ]
+}
