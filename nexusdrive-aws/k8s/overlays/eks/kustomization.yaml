@@ -1,0 +1,57 @@
+# EKS overlay for OUR environment: eksctl cluster (private nodes) + EFS + RDS + Classic Load Balancers.
+# Deploy with ./k8s/up-eks.sh (it fills the placeholders). Render to check:
+#   kubectl kustomize k8s/overlays/eks
+#
+# Differences from overlays/local:
+#   - Postgres stand-in is REMOVED (patches below): RDS Postgres is used
+#   - S3 stand-in (SeaweedFS) is KEPT, but its data lives on EFS (storage/ + patches/s3-efs.yml)
+#   - Redis stand-in is KEPT (chat-service socket.io adapter)
+#   - no seed-users Job (known test passwords)
+#   - Classic Load Balancer Services (public-services.yml) instead of the ALB Ingress
+#     (ingress.yml, serviceaccount-file-service.yml and patches/file-service-irsa.yml stay in the
+#      folder for a future move to real S3 + ALB, but are NOT used here)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: nexusdrive
+resources:
+  - ../../base/apps
+  - ../../base/platform
+  - ../../base/data
+  - config/user-config.yml
+  - config/file-config.yml
+  - config/chat-config.yml
+  - config/web-config.yml
+  - config/web-http-pkce.yml
+  - storage/storageclass-efs.yml
+  - storage/pv-s3-efs.yml
+  - public-services.yml
+patches:
+  - path: patches/keycloak-prod.yml
+  - path: patches/web-http-pkce.yml
+  # The in-cluster Postgres is replaced by RDS: drop its three resources from base/data.
+  - target: {kind: StatefulSet, name: postgres}
+    patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: StatefulSet
+      metadata:
+        name: postgres
+  - target: {kind: Service, name: postgres}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: postgres
+  - target: {kind: ConfigMap, name: postgres-init}
+    patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: postgres-init
+  - path: patches/s3-efs.yml
+    target:
+      kind: StatefulSet
+      name: s3
+# App images are pulled from Docker Hub (sayedoynat/*:latest in the base manifests).

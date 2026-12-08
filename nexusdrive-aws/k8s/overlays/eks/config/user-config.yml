@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: user-config
+  namespace: nexusdrive
+data:
+  PORT: "3003"
+  LOG_LEVEL: "info"
+  KEYCLOAK_ISSUER_URL: "http://KEYCLOAK_ELB_HOSTNAME/realms/nexusdrive"   # must equal the "iss" in tokens
+  KEYCLOAK_INTERNAL_URL: "http://keycloak:8080"
+  KEYCLOAK_ADMIN_CLIENT_ID: "nexusdrive-user-service"

@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seed-users
+  namespace: nexusdrive
+spec:
+  backoffLimit: 6
+  activeDeadlineSeconds: 900
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: seed
+          image: quay.io/keycloak/keycloak:26.4
+          command: ["bash", "-c"]
+          env:
+            - name: KC_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: KC_BOOTSTRAP_ADMIN_PASSWORD
+          args:
+            - |
+              set -u
+              KC="/opt/keycloak/bin/kcadm.sh"
+              CFG="--config /tmp/kcadm.config"
+              # Wait until Keycloak accepts the admin login
+              until $KC config credentials $CFG --server http://keycloak:8080 --realm master \
+                    --user admin --password "$KC_ADMIN_PASSWORD" >/dev/null 2>&1; do
+                echo "waiting for keycloak"; sleep 3
+              done
+              # Test users: password = username. demo is the platform admin. Safe to run again.
+              for u in demo alice carol dave erin; do
+                existing=$($KC get users $CFG -r nexusdrive -q username=$u -q exact=true --fields id --format csv --noquotes)
+                if [ -z "$existing" ]; then
+                  $KC create users $CFG -r nexusdrive -s username=$u -s enabled=true \
+                    -s email=$u@nexusdrive.local -s emailVerified=true \
+                    -s firstName=$u -s lastName=Test >/dev/null
+                  echo "user $u: created"
+                else
+                  echo "user $u: exists"
+                fi
+                $KC set-password $CFG -r nexusdrive --username $u --new-password $u
+              done
+              $KC add-roles $CFG -r nexusdrive --uusername demo --rolename admin
+              echo "seeding done"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi

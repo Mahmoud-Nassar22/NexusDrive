@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-http-pkce
+  namespace: nexusdrive
+data:
+  45-http-pkce-workaround.sh: |
+    #!/bin/sh
+    # HTTP demo only: this public origin has no Web Crypto APIs.
+    # Disabling PKCE and using Math.random here is not suitable for production.
+    set -eu
+    for bundle in /usr/share/nginx/html/assets/*.js; do
+      [ -f "$bundle" ] || continue
+      sed -i 's/ue(this,"pkceMethod","S256")/ue(this,"pkceMethod",!1)/g' "$bundle"
+      sed -i 's/pkceMethod:"S256"/pkceMethod:!1/g' "$bundle"
+      sed -i 's#function Zp(){[^}]*}#function Zp(){return"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==="x"?r:(r\&3\|8)).toString(16)})}#g' "$bundle"
+    done

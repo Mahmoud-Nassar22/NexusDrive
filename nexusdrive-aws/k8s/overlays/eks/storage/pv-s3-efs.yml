@@ -1,0 +1,21 @@
+# The file storage (SeaweedFS S3 data) lives on our EFS (multi-AZ, mounted by every node).
+# The s3 StatefulSet creates the claim "data-s3-0"; claimRef pre-binds this PV to it.
+# EFS_ID_HERE / ACCESS_POINT_ID_HERE are filled by up-eks.sh from terraform output.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: efs-pv-s3
+spec:
+  capacity:
+    storage: 5Gi              # required by Kubernetes, not enforced by EFS
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: efs-sc
+  claimRef:
+    namespace: nexusdrive
+    name: data-s3-0
+  csi:
+    driver: efs.csi.aws.com
+    volumeHandle: EFS_ID_HERE::ACCESS_POINT_ID_HERE
