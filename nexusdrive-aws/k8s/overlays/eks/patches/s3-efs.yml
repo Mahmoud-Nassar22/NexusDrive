@@ -1,0 +1,10 @@
+# JSON patch: the s3 StatefulSet's volumeClaimTemplate uses EFS instead of the default (EBS) class.
+- op: replace
+  path: /spec/volumeClaimTemplates/0/spec/accessModes
+  value: ["ReadWriteMany"]
+- op: add
+  path: /spec/volumeClaimTemplates/0/spec/storageClassName
+  value: efs-sc
+- op: replace
+  path: /spec/template/spec/containers/0/args
+  value: ["server", "-s3", "-dir=/data", "-volume.max=7"]

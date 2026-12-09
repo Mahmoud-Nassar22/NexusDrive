@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+  namespace: nexusdrive
+data:
+  KEYCLOAK_URL: "http://KEYCLOAK_ELB_HOSTNAME"
+  KEYCLOAK_REALM: "nexusdrive"
+  KEYCLOAK_CLIENT_ID: "nexusdrive-web"
+  DRAWIO_URL: "http://DRAWIO_ELB_HOSTNAME"

@@ -1,0 +1,49 @@
+# =============================================================================
+# eksctl ClusterConfig - creates VPC + EKS + private worker nodes (min 2, max 6)
+# Usage:  eksctl create cluster -f eksctl/cluster.yaml
+# =============================================================================
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: nexusdrive-cluster      # must match terraform var.cluster_name
+  region: us-east-1             # <-- CHANGE: your AWS region
+  version: "1.33"               # <-- CHANGE: use a currently supported EKS version
+
+# Exactly 2 AZs -> EFS mount targets and RDS Multi-AZ will use the same 2 AZs.
+availabilityZones: ["us-east-1a", "us-east-1b"]   # <-- CHANGE with region
+
+vpc:
+  cidr: 10.0.0.0/16
+  nat:
+    gateway: HighlyAvailable    # 1 NAT per AZ (resilient). Use "Single" to save money in dev.
+  clusterEndpoints:
+    publicAccess: true          # lets you run kubectl from your laptop
+    privateAccess: true         # nodes talk to the API server privately
+
+iam:
+  withOIDC: true                # REQUIRED: lets Kubernetes service accounts get AWS IAM roles (IRSA)
+
+addons:
+  - name: vpc-cni
+  - name: coredns
+  - name: kube-proxy
+  - name: metrics-server
+  - name: aws-efs-csi-driver    # the driver that mounts EFS into pods
+    wellKnownPolicies:
+      efsCSIController: true    # creates the IAM role the driver needs
+
+managedNodeGroups:
+  - name: ng-private
+    instanceType: t3.medium     # <-- CHANGE to fit your workload (e.g. m5.large)
+    minSize: 2                  # at least one node per AZ
+    maxSize: 6
+    desiredCapacity: 2
+    volumeSize: 30
+    privateNetworking: true     # nodes live ONLY in private subnets
+    labels:
+      role: workers
+    iam:
+      withAddonPolicies:
+        autoScaler: true        # permissions for Cluster Autoscaler (see README step 5)
+        cloudWatch: true

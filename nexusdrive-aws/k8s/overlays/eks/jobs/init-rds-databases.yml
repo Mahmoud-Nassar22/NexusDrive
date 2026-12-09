@@ -1,0 +1,47 @@
+# RDS is created with the "nexusdrive" database (terraform). Keycloak needs a second one: "keycloak".
+# Idempotent. Run by up-eks.sh BEFORE the apps start. Password comes from secret rds-admin-secret.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: init-rds-databases
+  namespace: nexusdrive
+spec:
+  backoffLimit: 6
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: psql
+          image: postgres:17-alpine
+          env:
+            - name: PGHOST
+              value: CHANGE_ME_RDS_ENDPOINT
+            - name: PGPORT
+              value: "5432"
+            - name: PGUSER
+              value: nexusdrive
+            - name: PGDATABASE
+              value: nexusdrive
+            - name: PGSSLMODE
+              value: require
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: rds-admin-secret
+                  key: PGPASSWORD
+          command: ["sh", "-c"]
+          args:
+            - |
+              psql -tAc "SELECT 1 FROM pg_database WHERE datname='keycloak'" | grep -q 1 \
+                || psql -c "CREATE DATABASE keycloak"
+              echo "databases ready"
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi

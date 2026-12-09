@@ -1,0 +1,65 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: livekit
+  namespace: nexusdrive
+  labels:
+    app: livekit
+spec:
+  type: ClusterIP
+  selector:
+    app: livekit
+  ports:
+    - name: http
+      port: 7880
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: livekit
+  namespace: nexusdrive
+  labels:
+    app: livekit
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: livekit
+  template:
+    metadata:
+      labels:
+        app: livekit
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: livekit
+          # TODO: pin to the version you tested.
+          image: livekit/livekit-server:latest
+          # --dev fixes the API key/secret to devkey / secret (see secrets.env.example).
+          # --node-ip 127.0.0.1 because the browser reaches media through localhost.
+          args: ["--dev", "--bind", "0.0.0.0", "--node-ip", "127.0.0.1"]
+          ports:
+            - name: http
+              containerPort: 7880
+            - name: rtc-tcp
+              containerPort: 7881
+            - name: rtc-udp
+              containerPort: 7882
+              protocol: UDP
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 512Mi

@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: nexusdrive
+spec:
+  template:
+    spec:
+      volumes:
+        - name: http-pkce-workaround
+          configMap:
+            name: web-http-pkce
+            defaultMode: 0755
+      containers:
+        - name: web
+          volumeMounts:
+            - name: http-pkce-workaround
+              mountPath: /docker-entrypoint.d/45-http-pkce-workaround.sh
+              subPath: 45-http-pkce-workaround.sh
+              readOnly: true

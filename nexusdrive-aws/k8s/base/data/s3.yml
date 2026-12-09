@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: s3
+  namespace: nexusdrive
+  labels:
+    app: s3
+spec:
+  type: ClusterIP
+  selector:
+    app: s3
+  ports:
+    - name: s3
+      port: 8333
+      targetPort: s3
+---
+# SeaweedFS as a local S3 stand-in. On AWS this is replaced by a real S3 bucket.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: s3
+  namespace: nexusdrive
+  labels:
+    app: s3
+spec:
+  serviceName: s3
+  replicas: 1
+  selector:
+    matchLabels:
+      app: s3
+  template:
+    metadata:
+      labels:
+        app: s3
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: s3
+          # TODO: pin this to the version you tested (docker image inspect chrislusf/seaweedfs).
+          image: chrislusf/seaweedfs:latest
+          args: ["server", "-s3", "-dir=/data"]
+          ports:
+            - name: s3
+              containerPort: 8333
+          readinessProbe:
+            tcpSocket:
+              port: s3
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: s3
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi

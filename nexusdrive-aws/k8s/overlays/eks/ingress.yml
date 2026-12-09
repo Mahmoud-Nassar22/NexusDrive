@@ -1,0 +1,55 @@
+# Needs the AWS Load Balancer Controller and an ACM certificate. SKELETON: verify annotations.
+# LiveKit (UDP) cannot go through this Ingress: it needs its own Network Load Balancer Service.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nexusdrive
+  namespace: nexusdrive
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:CHANGE_ME_REGION:CHANGE_ME_ACCOUNT_ID:certificate/CHANGE_ME
+    # Keycloak admin console must not be public: answer 403 on /admin
+    alb.ingress.kubernetes.io/actions.block-admin: >-
+      {"type":"fixed-response","fixedResponseConfig":{"contentType":"text/plain","statusCode":"403","messageBody":"forbidden"}}
+spec:
+  ingressClassName: alb
+  rules:
+    - host: drive.CHANGE_ME_DOMAIN
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80
+    - host: auth.CHANGE_ME_DOMAIN
+      http:
+        paths:
+          - path: /admin
+            pathType: Prefix
+            backend:
+              service:
+                name: block-admin
+                port:
+                  name: use-annotation
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: keycloak
+                port:
+                  number: 8080
+    - host: drawio.CHANGE_ME_DOMAIN
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: drawio
+                port:
+                  number: 8080
