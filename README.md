@@ -4,7 +4,8 @@ A private cloud platform for file storage and collaboration (files, diagrams, ch
 
 > DevOps graduation project. The focus is on how the system is built, shipped, secured and operated.
 
-![Architecture](arch/nexusdrive-architecture.svg)
+![Uploading image.png…]()
+
 
 ---
 
