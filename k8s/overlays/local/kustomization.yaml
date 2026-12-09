@@ -1,0 +1,14 @@
+# Docker Desktop. Render with:  kubectl kustomize k8s/overlays/local | kubectl apply -f -
+# (./k8s/up.sh does this for you, plus secrets, the realm ConfigMap and the seed Jobs)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: nexusdrive
+resources:
+  - ../../base/apps
+  - ../../base/platform
+  - ../../base/data
+  - config/user-config.yml
+  - config/file-config.yml
+  - config/chat-config.yml
+  - config/web-config.yml
+  - public-services.yml

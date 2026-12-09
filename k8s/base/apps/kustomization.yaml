@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - user-service/deployment.yml
+  - user-service/service.yml
+  - file-service/deployment.yml
+  - file-service/service.yml
+  - chat-service/deployment.yml
+  - chat-service/service.yml
+  - web/deployment.yml
+  - web/service.yml

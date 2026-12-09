@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chat-config
+  namespace: nexusdrive
+data:
+  PORT: "3002"
+  LOG_LEVEL: "info"
+  KEYCLOAK_ISSUER_URL: "https://auth.CHANGE_ME_DOMAIN/realms/nexusdrive"
+  KEYCLOAK_INTERNAL_URL: "http://keycloak:8080"
+  USER_SERVICE_URL: "http://user-service:3003"
+  LIVEKIT_URL: "wss://livekit.CHANGE_ME_DOMAIN"
+  LIVEKIT_API_URL: "http://livekit:7880"
+  # Redis is still in-cluster here? Then deploy base/data/redis.yml too, or point this at ElastiCache.
+  REDIS_URL: "redis://redis:6379"

@@ -1,0 +1,33 @@
+# EKS overlay: SKELETON, NOT DEPLOYABLE YET. Every CHANGE_ME must be replaced first (see ../../HANDOFF.md).
+# Render to check it:  kubectl kustomize k8s/overlays/eks
+#
+# Differences from overlays/local:
+#   - base/data is NOT included: RDS (Postgres) and a real S3 bucket replace the in-cluster stand-ins
+#   - no seed Jobs (they would create test users with known passwords)
+#   - no LoadBalancer "-public" Services: an Ingress (ALB) + an NLB for LiveKit UDP instead
+#   - file-service gets AWS access through IRSA (ServiceAccount), not static keys
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: nexusdrive
+resources:
+  - ../../base/apps
+  - ../../base/platform
+  - config/user-config.yml
+  - config/file-config.yml
+  - config/chat-config.yml
+  - config/web-config.yml
+  - serviceaccount-file-service.yml
+  - ingress.yml
+patches:
+  - path: patches/file-service-irsa.yml
+  - path: patches/keycloak-prod.yml
+# Deploy by git-SHA tag (Jenkins already pushes <sha> next to latest). Switch to ECR when ready.
+images:
+  - name: sayedoynat/user-service
+    newTag: CHANGE_ME_GIT_SHA
+  - name: sayedoynat/file-service
+    newTag: CHANGE_ME_GIT_SHA
+  - name: sayedoynat/chat-service
+    newTag: CHANGE_ME_GIT_SHA
+  - name: sayedoynat/web
+    newTag: CHANGE_ME_GIT_SHA

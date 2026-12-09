@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chat-config
+  namespace: nexusdrive
+data:
+  PORT: "3002"
+  LOG_LEVEL: "info"
+  KEYCLOAK_ISSUER_URL: "http://localhost:8080/realms/nexusdrive"
+  KEYCLOAK_INTERNAL_URL: "http://keycloak:8080"
+  USER_SERVICE_URL: "http://user-service:3003"
+  # What the browser connects to.
+  LIVEKIT_URL: "ws://localhost:7880"
+  # What chat-service itself calls. Without this it derives http://localhost:7880 and fails in a pod.
+  LIVEKIT_API_URL: "http://livekit:7880"
+  # Required for more than one replica (socket.io Redis adapter).
+  REDIS_URL: "redis://redis:6379"

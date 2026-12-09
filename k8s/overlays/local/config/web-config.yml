@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+  namespace: nexusdrive
+data:
+  KEYCLOAK_URL: "http://localhost:8080"
+  KEYCLOAK_REALM: "nexusdrive"
+  KEYCLOAK_CLIENT_ID: "nexusdrive-web"
+  DRAWIO_URL: "http://localhost:8081"

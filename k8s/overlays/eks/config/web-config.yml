@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+  namespace: nexusdrive
+data:
+  KEYCLOAK_URL: "https://auth.CHANGE_ME_DOMAIN"
+  KEYCLOAK_REALM: "nexusdrive"
+  KEYCLOAK_CLIENT_ID: "nexusdrive-web"
+  DRAWIO_URL: "https://drawio.CHANGE_ME_DOMAIN"
