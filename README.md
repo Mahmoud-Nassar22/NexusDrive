@@ -4,7 +4,7 @@ A private cloud platform for file storage and collaboration (files, diagrams, ch
 
 > DevOps graduation project. The focus is on how the system is built, shipped, secured and operated.
 
-![Uploading image.png…]()
+![Uploading WhatsApp Image 2026-12-09 at 7.48.18 PM.jpeg…]()
 
 
 ---
