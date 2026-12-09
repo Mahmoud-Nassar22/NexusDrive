@@ -1,0 +1,87 @@
+# Five plain HTTP AWS Classic Load Balancers, each with its AWS-generated DNS hostname.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-public
+  namespace: nexusdrive
+  labels:
+    app: web
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "300"
+spec:
+  type: LoadBalancer
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak-public
+  namespace: nexusdrive
+  labels:
+    app: keycloak
+spec:
+  type: LoadBalancer
+  selector:
+    app: keycloak
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: s3-public
+  namespace: nexusdrive
+  labels:
+    app: s3
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "300"
+spec:
+  type: LoadBalancer
+  selector:
+    app: s3
+  ports:
+    - name: http
+      port: 80
+      targetPort: s3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: drawio-public
+  namespace: nexusdrive
+  labels:
+    app: drawio
+spec:
+  type: LoadBalancer
+  selector:
+    app: drawio
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: livekit-public
+  namespace: nexusdrive
+  labels:
+    app: livekit
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-backend-protocol: tcp
+    service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "300"
+spec:
+  type: LoadBalancer
+  selector:
+    app: livekit
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

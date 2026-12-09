@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars. Keep these values aligned with eksctl/cluster.yaml.
+region       = "us-east-1"
+cluster_name = "nexusdrive-cluster"
+project      = "nexusdrive"
+
+db_engine   = "postgres"
+db_name     = "nexusdrive"
+db_username = "nexusdrive"
+
+# Demo defaults. Enable protection and snapshots before storing important data.
+delection_protection = false
+skip_final_snapshot  = true

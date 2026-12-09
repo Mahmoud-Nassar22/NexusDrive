@@ -1,0 +1,111 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: nexusdrive
+  labels:
+    app: keycloak
+spec:
+  type: ClusterIP
+  selector:
+    app: keycloak
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+  # Management port 9000 (health) is deliberately NOT exposed: only the probes use it,
+  # and on localhost 9000 belongs to s3-public.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: nexusdrive
+  labels:
+    app: keycloak
+spec:
+  replicas: 1   # start-dev does not cluster
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: keycloak
+  template:
+    metadata:
+      labels:
+        app: keycloak
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.4
+          # --import-realm only creates the realm if it does not exist yet.
+          args: ["start-dev", "--import-realm"]
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: management
+              containerPort: 9000
+          env:
+            # Keycloak's data must live in Postgres: a pod's filesystem is thrown away on restart,
+            # and new user IDs (sub) would orphan every file and department membership.
+            - name: KC_DB
+              value: postgres
+            - name: KC_DB_URL
+              value: jdbc:postgresql://postgres:5432/keycloak
+            - name: KC_DB_USERNAME
+              value: nexusdrive
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: KC_DB_PASSWORD
+            - name: KC_HEALTH_ENABLED
+              value: "true"
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              value: admin
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: KC_BOOTSTRAP_ADMIN_PASSWORD
+            # Substituted into nexusdrive-realm.json on import (client secret of user-service).
+            - name: NEXUSDRIVE_USER_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-secret
+                  key: NEXUSDRIVE_USER_SERVICE_SECRET
+          # Keycloak needs 30-60 s to start; the startup probe keeps liveness from killing it.
+          startupProbe:
+            httpGet:
+              path: /health/started
+              port: management
+            periodSeconds: 5
+            failureThreshold: 40
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: management
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: management
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              memory: 1Gi   # raise to 1536Mi if you see OOMKilled
+          volumeMounts:
+            - name: realm
+              mountPath: /opt/keycloak/data/import
+              readOnly: true
+      volumes:
+        - name: realm
+          configMap:
+            name: keycloak-realm   # created by up.sh from config/keycloak/nexusdrive-realm.json
