@@ -32,6 +32,9 @@ addons:
   - name: aws-efs-csi-driver    # the driver that mounts EFS into pods
     wellKnownPolicies:
       efsCSIController: true    # creates the IAM role the driver needs
+  - name: aws-ebs-csi-driver
+    wellKnownPolicies:
+      ebsCSIController: true
 
 managedNodeGroups:
   - name: ng-private

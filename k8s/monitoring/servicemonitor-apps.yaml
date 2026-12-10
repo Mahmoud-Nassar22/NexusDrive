@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: nexusdrive-apps
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [nexusdrive]
+  selector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: [file-service, chat-service, user-service]
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

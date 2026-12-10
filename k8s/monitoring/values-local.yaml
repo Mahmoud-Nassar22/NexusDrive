@@ -1,0 +1,36 @@
+# Settings for Prometheus + Grafana on Docker Desktop
+grafana:
+  adminPassword: admin
+  defaultDashboardsTimezone: browser
+
+prometheus:
+  prometheusSpec:
+    # let Prometheus pick up our own ServiceMonitors/rules later
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    retention: 2d
+    resources:
+      requests:
+        cpu: 100m
+        memory: 400Mi
+      limits:
+        memory: 1Gi
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        memory: 50Mi
+
+# These parts don't work on Docker Desktop, so we switch them off
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+nodeExporter:
+  enabled: false
