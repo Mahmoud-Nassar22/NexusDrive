@@ -1,0 +1,59 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: nexusdrive-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: nexusdrive.availability
+      rules:
+        - alert: NexusDriveDeploymentUnavailable
+          expr: kube_deployment_status_replicas_available{namespace="nexusdrive"} == 0
+          for: 1m
+          labels: {severity: critical, project: nexusdrive}
+          annotations:
+            summary: "{{ $labels.deployment }} has no available pods"
+            description: "No replicas of {{ $labels.deployment }} are available. Users are affected."
+        - alert: NexusDriveDeploymentDegraded
+          expr: kube_deployment_status_replicas_available{namespace="nexusdrive"} < kube_deployment_spec_replicas{namespace="nexusdrive"}
+          for: 2m
+          labels: {severity: warning, project: nexusdrive}
+          annotations:
+            summary: "{{ $labels.deployment }} is running fewer replicas than desired"
+        - alert: NexusDrivePodCrashLooping
+          expr: increase(kube_pod_container_status_restarts_total{namespace="nexusdrive"}[15m]) > 3
+          for: 5m
+          labels: {severity: warning, project: nexusdrive}
+          annotations:
+            summary: "{{ $labels.pod }} is restarting frequently"
+            description: "Container {{ $labels.container }} in pod {{ $labels.pod }} restarted more than 3 times in the last 15 minutes."
+        - alert: NexusDriveMetricsEndpointDown
+          expr: up{namespace="nexusdrive"} == 0
+          for: 1m
+          labels: {severity: critical, project: nexusdrive}
+          annotations:
+            summary: "Metrics endpoint of {{ $labels.pod }} is down"
+    - name: nexusdrive.performance
+      rules:
+        - alert: NexusDriveHigh5xxRate
+          expr: |
+            sum by (service) (rate(http_request_duration_seconds_count{namespace="nexusdrive",status=~"5.."}[5m]))
+            / sum by (service) (rate(http_request_duration_seconds_count{namespace="nexusdrive"}[5m])) > 0.05
+          for: 2m
+          labels: {severity: critical, project: nexusdrive}
+          annotations:
+            summary: "{{ $labels.service }}: more than 5% of requests fail (HTTP 5xx)"
+        - alert: NexusDriveHighLatencyP95
+          expr: histogram_quantile(0.95, sum by (le, service) (rate(http_request_duration_seconds_bucket{namespace="nexusdrive"}[5m]))) > 1
+          for: 5m
+          labels: {severity: warning, project: nexusdrive}
+          annotations:
+            summary: "{{ $labels.service }}: p95 latency above 1 second"
+        - alert: NexusDriveEventLoopLag
+          expr: nodejs_eventloop_lag_seconds{namespace="nexusdrive"} > 0.5
+          for: 5m
+          labels: {severity: warning, project: nexusdrive}
+          annotations:
+            summary: "{{ $labels.pod }}: Node.js event loop is lagging"
