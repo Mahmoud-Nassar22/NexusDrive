@@ -32,6 +32,41 @@ locals {
   }
 }
 
+# PrivateLink endpoints let the private worker nodes use Session Manager without
+# public IPs or inbound access. The cluster security group is attached to the
+# managed node group by EKS and is also used by the control plane.
+resource "aws_security_group" "ssm_endpoints" {
+  name_prefix = "${var.project}-ssm-endpoints-"
+  description = "HTTPS from EKS cluster and worker nodes to Systems Manager endpoints"
+  vpc_id      = data.aws_vpc.this.id
+
+  ingress {
+    description     = "SSM HTTPS from EKS cluster and worker nodes"
+    from_port       = 443
+    to_port         = 443
+    protocol        = "tcp"
+    security_groups = [local.cluster_sg_id]
+  }
+
+  # Security groups are stateful; response traffic is allowed automatically.
+  egress = []
+
+  tags = merge(local.tags, { Name = "${var.project}-ssm-endpoints-sg" })
+}
+
+resource "aws_vpc_endpoint" "ssm" {
+  for_each = toset(["ssm", "ssmmessages"])
+
+  vpc_id              = data.aws_vpc.this.id
+  service_name        = "com.amazonaws.${var.region}.${each.key}"
+  vpc_endpoint_type   = "Interface"
+  private_dns_enabled = true
+  subnet_ids          = data.aws_subnets.private.ids
+  security_group_ids  = [aws_security_group.ssm_endpoints.id]
+
+  tags = merge(local.tags, { Name = "${var.project}-${each.key}-vpce" })
+}
+
 # ---------- Security groups ----------
 # Only worker nodes (cluster security group) can reach EFS and RDS.
 resource "aws_security_group" "efs" {

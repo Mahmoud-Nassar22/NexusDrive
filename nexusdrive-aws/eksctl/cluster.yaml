@@ -47,6 +47,8 @@ managedNodeGroups:
     labels:
       role: workers
     iam:
+      attachPolicyARNs:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
       withAddonPolicies:
         autoScaler: true        # permissions for Cluster Autoscaler (see README step 5)
         cloudWatch: true

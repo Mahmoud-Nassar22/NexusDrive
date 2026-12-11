@@ -23,3 +23,13 @@ output "rds_secret_arn" {
 output "private_subnets_used" {
   value = data.aws_subnets.private.ids
 }
+
+output "ssm_interface_endpoint_ids" {
+  description = "Private Systems Manager interface endpoint IDs, keyed by service."
+  value       = { for service, endpoint in aws_vpc_endpoint.ssm : service => endpoint.id }
+}
+
+output "ssm_endpoint_security_group_id" {
+  description = "Security group protecting the private Systems Manager endpoints."
+  value       = aws_security_group.ssm_endpoints.id
+}
